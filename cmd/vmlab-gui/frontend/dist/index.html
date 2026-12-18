@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VM NS3 Lab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <strong>VM NS3 Lab</strong>
+    </div>
+    <div class="context">
+      <div><span class="muted">Корень данных:</span> <code id="root-path">—</code></div>
+      <label>Проект
+        <select id="project-select"></select>
+      </label>
+      <button id="refresh" class="secondary">Обновить</button>
+    </div>
+  </header>
+
+  <div class="statebar">
+    <span id="state-pill" class="pill idle">Готовность не проверена</span>
+    <span id="operation-text" class="muted"></span>
+    <button id="cancel" class="danger small" hidden>Отменить операцию</button>
+    <button id="active-status" class="secondary small" hidden>Статус текущей серии</button>
+    <button id="active-stop" class="danger small" hidden>Остановить текущую серию</button>
+    <span id="active-series" class="muted"></span>
+  </div>
+  <div id="operation-error" class="error" role="alert" hidden></div>
+
+  <nav class="tabs">
+    <button data-tab="stand" class="active">Стенд</button>
+    <button data-tab="experiment">Новый эксперимент</button>
+    <button data-tab="history">История</button>
+    <button data-tab="compare">Сравнение</button>
+  </nav>
+
+  <main>
+    <section id="tab-stand" class="tab active">
+      <h2>Стенд</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>Подготовка</h3>
+          <label>Конфигурация <input id="config-path" /></label>
+          <label>Сценарий сборки <input id="build-script" /></label>
+          <label>Исходник ns-3 <input id="scenario-file" /></label>
+          <div class="actions">
+            <button id="env-check" class="secondary op">Проверить окружение</button>
+            <button id="prepare" class="primary op">Подготовить стенд</button>
+            <button id="inspect" class="secondary op">Проверить SSH</button>
+            <button id="down" class="danger op">Выключить стенд</button>
+          </div>
+          <p class="hint">Подготовка создаёт или переиспользует клоны, ждёт SSH, собирает модель и проверяет HTTPS-нагрузку. Порт подбирается автоматически.</p>
+        </div>
+        <div class="card">
+          <h3>Состояние ролей</h3>
+          <table id="roles-table"><thead><tr><th>Роль</th><th>UUID</th><th>SSH-порт</th><th>Состояние</th></tr></thead><tbody></tbody></table>
+          <div id="prepare-summary" class="summary"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-experiment" class="tab">
+      <h2>Новый эксперимент</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>Демонстрация</h3>
+          <p class="hint">Контроль → A → B, зачёт 1/2/2, прогрев каждой серии. Сравнение использует снимки этого запуска.</p>
+          <label>Контрольный план <select id="demo-control"></select></label>
+          <label>План A <select id="demo-a"></select></label>
+          <label>План B <select id="demo-b"></select></label>
+          <label>Проверенный CSV RTT (необязательно) <input id="demo-rtt" placeholder="stand/evidence/.../acceptance.csv" /></label>
+          <div class="actions">
+            <button id="demo-start" class="primary op">Запустить демонстрацию</button>
+          </div>
+          <div id="demo-summary" class="summary"></div>
+        </div>
+        <div class="card">
+          <h3>Пользовательский опыт</h3>
+          <p class="hint">Профиль validated-local-v1: задержка 0 или 25 мс, 10 Мбит/с, потери 0%, 1–2 повтора. Иные значения отклоняются до запуска.</p>
+          <div class="form-grid">
+            <label>Задержка в одну сторону, мс <select id="plan-delay"><option>0</option><option>25</option></select></label>
+            <label>Скорость, Мбит/с <select id="plan-rate"><option>10</option></select></label>
+            <label>Потери, % на направление <select id="plan-loss"><option>0</option></select></label>
+            <label>Повторы <select id="plan-repeats"><option>1</option><option selected>2</option></select></label>
+            <label>Начальное число генератора <input id="plan-seed" value="100" readonly /></label>
+            <label>Лимит загрузки, с <input id="plan-timeout" value="120" readonly /></label>
+          </div>
+          <div class="actions">
+            <button id="plan-validate" class="secondary">Проверить план</button>
+            <button id="plan-run" class="primary op">Запустить серию</button>
+          </div>
+          <div id="plan-check" class="summary"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Подтверждение моделью</h3>
+        <table id="effective-table"><thead><tr><th>Параметр</th><th>План</th><th>effective.json</th><th>Совпадение</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="card">
+        <h3>События операции</h3>
+        <div id="event-log" class="log"></div>
+      </div>
+    </section>
+
+    <section id="tab-history" class="tab">
+      <h2>История</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3>Серии</h3>
+          <table id="series-table" class="clickable"><thead><tr><th>ID</th><th>Задержка, мс</th><th>Повторы</th><th>Успех по БД</th><th>Начало, UTC</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="card">
+          <h3>Действия с серией</h3>
+          <div id="series-id" class="muted">Серия не выбрана</div>
+          <label>RTT CSV для отчёта <input id="history-rtt" /></label>
+          <div class="actions">
+            <button id="status" class="secondary">Статус</button>
+            <button id="stop" class="danger">Остановить</button>
+            <button id="resume" class="secondary op">Возобновить</button>
+            <button id="report" class="primary op">Сформировать отчёт</button>
+          </div>
+          <div id="series-summary" class="summary"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Попытки</h3>
+        <table id="attempts-table"><thead><tr><th>Повтор</th><th>Attempt</th><th>Статус</th><th>Начало, UTC</th><th>Причина</th><th>Материалы</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="card">
+        <h3>Снимки отчётов</h3>
+        <table id="reports-table"><thead><tr><th>Снимок</th><th>Версия</th><th>Файлы</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="card">
+        <h3>Материалы попытки</h3>
+        <div id="attempt-files" class="summary muted">Выберите попытку.</div>
+      </div>
+    </section>
+
+    <section id="tab-compare" class="tab">
+      <h2>Сравнение сохранённых снимков</h2>
+      <div class="card">
+        <div class="grid two">
+          <label>Базовый снимок <select id="compare-base"></select></label>
+          <label>Новый снимок <select id="compare-candidate"></select></label>
+        </div>
+        <div class="actions">
+          <button id="compare-start" class="primary op">Сравнить выбранные снимки</button>
+        </div>
+      </div>
+      <div id="compare-result"></div>
+    </section>
+  </main>
+
+  <script src="main.js"></script>
+</body>
+</html>

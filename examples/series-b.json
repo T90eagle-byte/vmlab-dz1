@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "channel_delay_one_way_ms": [25],
+  "channel_rate_mbps": [10],
+  "loss_per_direction_pct": [0],
+  "repeats": 2,
+  "random_seed": 100,
+  "run_timeout_s": 120,
+  "parallelism": 1,
+  "quality_profile": "validated-local-v1"
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "vmlab-gui",
+  "outputfilename": "vmlab-gui",
+  "frontend:install": "",
+  "frontend:build": "go run github.com/evanw/esbuild/cmd/esbuild@v0.25.1 src/main.ts --bundle --target=es2020 --outfile=dist/main.js",
+  "frontend:dev:watcher": "",
+  "frontend:dev:serverUrl": "auto",
+  "author": {
+    "name": "Д. А. Баранов",
+    "email": ""
+  },
+  "info": {
+    "companyname": "КЕ-23-02",
+    "productname": "VM NS3 Lab",
+    "productversion": "0.3.0",
+    "copyright": "2026",
+    "comments": "Локальное приложение для подготовки стенда и запуска серий HTTPS"
+  }
+}

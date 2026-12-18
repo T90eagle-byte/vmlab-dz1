@@ -1,0 +1,5 @@
+/.vmlab-build/
+/projects/
+/vmlab.exe
+/vmlab-gui.exe
+/lab-local.json

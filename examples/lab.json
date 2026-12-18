@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "name": "vmlab-example",
+  "provider": "virtualbox",
+  "topology": "three-vm-ns3-gateway-v1",
+  "workload": "https-file-v1",
+  "payload_sha256": "ff6431abd818f2ee4c1eadaa47f855c86803f62955fc1f37f7ee5694b538bb3c",
+  "roles": {
+    "client": {
+      "template": "vmlab-client",
+      "snapshot": "00000000-0000-4000-8000-000000000001",
+      "cpu": 1,
+      "memory_mib": 2048,
+      "ssh_port": 2241,
+      "ssh_fingerprint": "SHA256:kM9pAguHRYW2WDg11jGPuIa/0cfuLZgEewryAlsuLKo"
+    },
+    "network": {
+      "template": "vmlab-network",
+      "snapshot": "00000000-0000-4000-8000-000000000002",
+      "cpu": 2,
+      "memory_mib": 4096,
+      "ssh_port": 2242,
+      "ssh_fingerprint": "SHA256:Uv/LTdnCveEwNMDsXT1N3EM8yhxA5Rs9Ck7q3v1axPk"
+    },
+    "server": {
+      "template": "vmlab-server",
+      "snapshot": "00000000-0000-4000-8000-000000000003",
+      "cpu": 1,
+      "memory_mib": 2048,
+      "ssh_port": 2243,
+      "ssh_fingerprint": "SHA256:yTLCSnNk19wnurm2MMqZ8WaMt0Ra28tUefr2gGQohvg"
+    }
+  }
+}
